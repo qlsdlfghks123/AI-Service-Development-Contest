@@ -1,0 +1,19 @@
+# 개발 도구와 검사 기록 (제출물 아님)
+.claude/
+.taste-skill/
+shots/
+
+# 큰 원본 자료: 실거래 CSV(공개 사이트에서 다시 받을 수 있음)와 이미지 원본 PNG
+data/raw/*.csv
+data/raw/boundary/admdongkor-*/
+images/*.png
+
+# 사이트가 쓰지 않는 작업용 파일 (이 컴퓨터에만 둠)
+/assets/
+/images/
+/docs/
+/data/build-gu-data.mjs
+/data/seoul-gu-map.svg.html
+/data/seoul-gu-prices.js
+/data/raw/boundary/seoul_municipalities_geo_simple.json
+/fonts/*.woff

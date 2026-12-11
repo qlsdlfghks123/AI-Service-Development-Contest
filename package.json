@@ -1,0 +1,6 @@
+{
+  "name": "ai-home-coach",
+  "private": true,
+  "type": "module",
+  "description": "AI 내 집 마련 코치: 정적 사이트 + Vercel 서버 함수(api/coach.js)"
+}

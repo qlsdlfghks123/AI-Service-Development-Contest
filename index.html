@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 내 집 마련 코치: 몇 년 걸릴지 계산하고 AI가 계획까지 세워 주는 서비스</title>
+<meta name="description" content="현재 자산과 월 저축액을 넣으면 집을 살 수 있는 해를 계산하고, 생성형 AI 코치가 결과 해설과 맞춤 실행 계획 3가지를 제안합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 내 집 마련 코치">
+<meta property="og:description" content="내 집 마련까지 몇 년? 계산하고, AI 코치에게 나만의 실행 계획을 받아 보세요.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#edf4ee">
+
+<!-- 화면 스타일은 style.css 한 파일에 모두 있습니다 -->
+<link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2026121103">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="skip-link" href="#top">본문으로 건너뛰기</a>
+  <div class="wrap topbar__row">
+    <a class="topbar__title" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.35 2.75a1 1 0 0 1 1.3 0l10 8.6a.95.95 0 0 1-.62 1.67H20V20a1.6 1.6 0 0 1-1.6 1.6h-3.9v-5.4a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1v5.4H5.6A1.6 1.6 0 0 1 4 20v-6.98H1.97a.95.95 0 0 1-.62-1.67z"/></svg>
+      AI 내 집 마련 코치
+    </a>
+    <nav class="topbar__nav" aria-label="주요 메뉴">
+      <a href="#coach">AI 코치</a>
+      <a href="#map">지역별 시세</a>
+      <a href="#table">연도별 전망</a>
+      <a href="#history">임기별 변화</a>
+      <a href="#method">계산 방식</a>
+      <a href="#glossary">용어 사전</a>
+    </nav>
+    <a class="btn btn--primary topbar__cta" href="#calc">계산하기</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. 첫 화면: 왼쪽 소개, 오른쪽 계산 예시 -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="hero__eyebrow">계산기와 AI 코치가 함께 세우는 주택 마련 계획</p>
+        <h1 id="hero-h">내 집 마련까지,<br>몇 년 걸릴까요?</h1>
+        <p class="hero__lead">현재 자산과 저축 계획으로 목표에 도달하는 시점을 계산하고, AI 코치에게 지금 할 수 있는 실행 계획을 받아 보세요.</p>
+        <a class="btn btn--primary btn--large" href="#calc">내 집 마련 기간 계산하기</a>
+      </div>
+      <!-- 숫자와 그래프는 script.js 의 renderHeroExample()이 실제 계산식으로 채웁니다 -->
+      <div class="example" id="heroExample">
+        <p class="example__label">예상 목표 달성 기간 <span class="example__tag">예시</span></p>
+        <p class="example__years"><span id="exampleYears">8</span>년</p>
+        <p class="example__when" id="exampleWhen"></p>
+        <div class="example__chart" id="exampleChart"></div>
+        <p class="example__keys"><span class="chart__key chart__key--price">주택 가격</span><span class="chart__key chart__key--budget">구매 가능 금액</span></p>
+        <div class="example__rate"><span>현재 목표 달성률</span><strong id="exampleRate"></strong></div>
+        <div class="meter" aria-hidden="true"><span class="meter__fill" id="exampleFill"></span></div>
+        <p class="example__note" id="exampleNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 계산기: 왼쪽 입력 카드, 오른쪽 결과 카드 -->
+  <section class="section" id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <h2 id="calc-h">숫자 몇 개만 넣으면<br>목표까지의 기간이 나옵니다</h2>
+        <p class="t-lead">집값이 오르는 속도와 저축이 불어나는 속도를 해마다 함께 따져 최대 50년까지 계산합니다.</p>
+      </div>
+
+      <div class="calc-cards">
+        <div class="card card--form">
+          <h3 class="card__title">조건 입력</h3>
+          <!-- 시작 프리셋: 누르면 script.js 의 applyPreset()이 여섯 칸을 채우고 바로 계산 -->
+          <div class="preset" role="group" aria-labelledby="presetLabel">
+            <p class="eyebrow" id="presetLabel">빠르게 시작하기</p>
+            <div class="preset__chips">
+              <button class="pill preset__chip" type="button" data-preset="starter" aria-pressed="false">사회초년생</button>
+              <button class="pill preset__chip" type="button" data-preset="newlywed" aria-pressed="false">신혼부부</button>
+              <button class="pill preset__chip" type="button" data-preset="dual" aria-pressed="false">맞벌이 10년차</button>
+            </div>
+            <p class="preset__detail" id="presetDetail">예시 조건을 고르면 여섯 칸을 채우고 바로 계산합니다.</p>
+            <p class="sr-only" id="presetStatus" role="status"></p>
+          </div>
+          <form class="calc-form" id="calcForm" novalidate>
+            <div class="field field--money">
+              <label for="currentAsset">현재 보유 자산<span class="sr-only"> (만원 단위)</span></label>
+              <div class="field__box"><input id="currentAsset" name="currentAsset" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="currentAsset-hint currentAsset-err"><span class="field__suffix" aria-hidden="true">만원</span></div>
+              <p class="field__hint" id="currentAsset-hint" data-default="예: 3억 원은 30,000">예: 3억 원은 30,000</p>
+              <p class="field__error" id="currentAsset-err" hidden></p>
+            </div>
+
+            <div class="field field--money">
+              <label for="monthlySaving">월 저축액<span class="sr-only"> (만원 단위)</span></label>
+              <div class="field__box"><input id="monthlySaving" name="monthlySaving" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="monthlySaving-hint monthlySaving-err"><span class="field__suffix" aria-hidden="true">만원</span></div>
+              <p class="field__hint" id="monthlySaving-hint" data-default="예: 월 150만 원은 150">예: 월 150만 원은 150</p>
+              <p class="field__error" id="monthlySaving-err" hidden></p>
+            </div>
+
+            <div class="field field--money">
+              <label for="targetPrice">목표 주택 가격<span class="sr-only"> (만원 단위)</span></label>
+              <div class="field__box"><input id="targetPrice" name="targetPrice" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="targetPrice-hint targetPrice-err"><span class="field__suffix" aria-hidden="true">만원</span></div>
+              <p class="field__hint" id="targetPrice-hint" data-default="아래 지도에서 골라 넣을 수도 있습니다">아래 지도에서 골라 넣을 수도 있습니다</p>
+              <p class="field__error" id="targetPrice-err" hidden></p>
+            </div>
+
+            <div class="field field--money">
+              <label for="loanAmount">대출 가능 금액 <span class="field__tag">선택 · 가정값</span><span class="sr-only"> (만원 단위)</span></label>
+              <div class="field__box"><input id="loanAmount" name="loanAmount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-describedby="loanAmount-hint loanAmount-err"><span class="field__suffix" aria-hidden="true">만원</span></div>
+              <p class="field__hint" id="loanAmount-hint" data-default="실제 대출 승인과 무관한 가정값입니다">실제 대출 승인과 무관한 가정값입니다</p>
+              <p class="field__error" id="loanAmount-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="riseRate">연 주택 가격 상승률<span class="sr-only"> (퍼센트)</span></label>
+              <div class="field__box"><input id="riseRate" name="riseRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="3" aria-describedby="riseRate-hint riseRate-err"><span class="field__suffix" aria-hidden="true">%</span></div>
+              <p class="field__hint" id="riseRate-hint" data-default="기본값 3%. 가격 하락은 -2처럼 입력">기본값 3%. 가격 하락은 -2처럼 입력</p>
+              <p class="field__error" id="riseRate-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="returnRate">연 저축 수익률<span class="sr-only"> (퍼센트)</span></label>
+              <div class="field__box"><input id="returnRate" name="returnRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-describedby="returnRate-hint returnRate-err"><span class="field__suffix" aria-hidden="true">%</span></div>
+              <p class="field__hint" id="returnRate-hint" data-default="기본값 0%">기본값 0%</p>
+              <p class="field__error" id="returnRate-err" hidden></p>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn--primary btn--large" type="submit">계산하기</button>
+              <button class="btn btn--secondary btn--large" type="button" id="resetButton">초기화</button>
+            </div>
+            <p class="form__status" id="formStatus" role="status"></p>
+          </form>
+        </div>
+
+        <!-- 결과 영역: 소요 기간만 색 상자로 강조. 바뀐 내용은 aria-live로 읽어 줌 -->
+        <div class="card result-card" id="resultCard" data-state="empty" role="region" aria-labelledby="resultEyebrow">
+          <div class="result-card__head">
+            <h3 class="card__title" id="resultEyebrow">계산 결과</h3>
+            <p class="result-card__freshness" id="resultFreshness" hidden></p>
+          </div>
+
+          <div class="result-card__body" id="resultBody" aria-live="polite">
+            <div class="result-key">
+              <p class="result-key__label" id="resultLabel">목표까지 예상 소요 기간</p>
+              <p class="result-key__years" id="resultTitle" hidden></p>
+              <p class="result-key__when" id="resultYear" hidden></p>
+              <p class="result-key__text" id="resultText">조건을 입력하고 계산하기를 누르면 여기에 결과가 나옵니다.</p>
+              <div class="result-progress" id="resultProgress" hidden>
+                <div class="result-progress__row"><span>현재 달성률</span><strong id="progressRate"></strong></div>
+                <div class="meter" aria-hidden="true"><span class="meter__fill" id="progressFill"></span></div>
+                <p class="result-progress__gap" id="progressGap"></p>
+              </div>
+            </div>
+
+            <!-- 거꾸로 계산: 목표 기간을 고르면 script.js 의 findNeededSaving()이 필요한 월 저축액을 찾음 -->
+            <div class="reverse" id="reverse" hidden>
+              <div>
+                <p class="eyebrow">거꾸로 계산하기</p>
+                <h4 class="reverse__title" id="reverseTitle">몇 년 안에 사고 싶나요?</h4>
+              </div>
+              <div class="pill-group" role="radiogroup" aria-labelledby="reverseTitle" id="reverseYears">
+                <label class="pill-radio"><input type="radio" name="reverseYears" value="5"><span class="pill">5년</span></label>
+                <label class="pill-radio"><input type="radio" name="reverseYears" value="10" checked><span class="pill">10년</span></label>
+                <label class="pill-radio"><input type="radio" name="reverseYears" value="15"><span class="pill">15년</span></label>
+                <label class="pill-radio"><input type="radio" name="reverseYears" value="20"><span class="pill">20년</span></label>
+              </div>
+              <div class="reverse__answer">
+                <div>
+                  <p class="reverse__when" id="reverseWhen"></p>
+                  <p class="reverse__amount" id="reverseAmount"></p>
+                  <p class="reverse__diff" id="reverseDiff"></p>
+                </div>
+                <button class="btn btn--primary reverse__apply" type="button" id="reverseApply">이 금액으로 계산 <span aria-hidden="true">›</span></button>
+              </div>
+            </div>
+
+            <div class="result-facts" id="resultFacts" hidden>
+              <div class="result-facts__head"><p id="resultBasis"></p><span class="result-facts__links"><a class="link" href="#coach">AI 코치 계획 받기</a><a class="link" href="#table">연도별 전망 보기</a></span></div>
+              <dl class="result-facts__main">
+                <div><dt>예상 주택 가격</dt><dd id="factPrice"></dd></div>
+                <div><dt>예상 자산</dt><dd id="factAsset"></dd></div>
+              </dl>
+              <dl class="result-facts__rows">
+                <div><dt>대출 가능 금액</dt><dd id="factLoan"></dd></div>
+                <div><dt>구매 가능 금액 <span class="result-facts__note">자산 + 대출</span></dt><dd id="factBudget"></dd></div>
+                <div><dt id="factGapLabel">목표 달성 후 여유 금액</dt><dd id="factGap"></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2-1. AI 내 집 마련 코치: 계산기가 구한 숫자를 api/coach(서버 함수)로 보내면 생성형 AI가 해설과 실행 계획을 씀. 화면 코드는 coach.js -->
+  <section class="section section--white" id="coach" aria-labelledby="coach-h">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">AI 내 집 마련 코치</p>
+        <h2 id="coach-h">계산 결과를 AI 코치가<br>나만의 계획으로 바꿔 드립니다</h2>
+        <p class="t-lead">숫자는 계산기가 정확하게 계산하고, 생성형 AI는 그 숫자를 읽고 쉬운 해설과 지금 할 수 있는 실행 계획 3가지를 씁니다.</p>
+      </div>
+
+      <div class="coach">
+        <div class="card coach__ask">
+          <h3 class="card__title">내 상황 알려 주기</h3>
+          <div class="coach__basis" id="coachBasis">
+            <p class="coach__basis-label">계산 기준</p>
+            <p id="coachBasisText">먼저 위 계산기에서 <a class="link" href="#calc">계산하기</a>를 눌러 주세요.</p>
+          </div>
+          <div class="coach__field">
+            <label for="coachNote">지금 상황이나 고민 <span class="coach__optional">선택</span></label>
+            <textarea id="coachNote" maxlength="200" rows="4" aria-describedby="coachNoteHint" placeholder="예: 3년 뒤 결혼 예정이라 그전에 집을 사고 싶어요. 지금은 월세 60만원을 내고 있어요."></textarea>
+            <p class="coach__hint" id="coachNoteHint"><span>적으면 AI가 상황에 맞춰 계획 순서를 정합니다. 이름, 연락처는 적지 마세요.</span><span class="coach__count"><span id="coachCount">0</span>/200</span></p>
+          </div>
+          <button class="btn btn--primary btn--large coach__btn" type="button" id="coachButton" disabled>AI 코치에게 계획 받기</button>
+          <p class="coach__privacy">입력한 조건과 고민은 답변을 만들기 위해 OpenAI로 전송되며, 이 사이트에는 저장하지 않습니다.</p>
+        </div>
+
+        <div class="coach__answer" id="coachAnswer" aria-live="polite" aria-busy="false">
+          <div class="coach__empty" id="coachEmpty">
+            <p class="coach__answer-label">AI 코치의 답변</p>
+            <p class="coach__empty-text">계산을 마친 뒤 버튼을 누르면 이곳에 결과 해설과 실행 계획 3가지가 나타납니다.</p>
+            <ol class="coach__steps">
+              <li><span>1</span>계산기에서 내 조건으로 계산하기</li>
+              <li><span>2</span>고민이 있으면 한 줄 적기 (선택)</li>
+              <li><span>3</span>AI 코치에게 계획 받기</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <p class="coach__note">AI 코치가 인용하는 기간과 금액은 모두 이 사이트의 계산기가 계산한 값입니다. AI가 쓴 글은 참고용이며 투자·금융 조언이 아닙니다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 지역별 실거래가: 전국 지도에서 시도를 고르면 그 지역의 시군구 지도로 바뀜 -->
+  <section class="section section--white" id="map" aria-labelledby="map-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="map-h">살고 싶은 동네를<br>지도에서 골라 보세요</h2>
+        <p class="t-lead">시도를 누르면 시군구 지도로 바뀝니다. 고른 동네의 가격을 계산기의 목표로 넣을 수 있습니다.</p>
+      </div>
+
+      <!-- 지도와 목록에 함께 적용되는 보기 설정 -->
+      <div class="map-bar">
+        <div class="map-bar__group" role="radiogroup" aria-labelledby="basisLabel">
+          <span class="map-bar__label" id="basisLabel">주택 유형</span>
+          <div class="seg">
+            <label><input type="radio" name="priceBasis" value="m84" checked><span>전용 84㎡ 안팎</span></label>
+            <label><input type="radio" name="priceBasis" value="all"><span>모든 면적</span></label>
+          </div>
+        </div>
+        <div class="map-bar__group" role="radiogroup" aria-labelledby="metricLabel">
+          <span class="map-bar__label" id="metricLabel">지도 기준</span>
+          <div class="seg">
+            <label><input type="radio" name="mapMetric" value="price" checked><span>매매가격</span></label>
+            <label><input type="radio" name="mapMetric" value="years"><span>소요 기간</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer">
+        <div class="stage">
+          <div class="stage__bar">
+            <button class="btn btn--light stage__back" type="button" id="mapBack" hidden><span aria-hidden="true">←</span> <span class="stage__back-text">전국 지도</span></button>
+            <h3 class="stage__title" id="mapTitle" aria-live="polite">전국</h3>
+            <div class="zoom" role="group" aria-label="지도 확대와 축소">
+              <button class="zoom__btn" type="button" id="zoomIn" aria-label="지도 확대">+</button>
+              <button class="zoom__btn" type="button" id="zoomOut" aria-label="지도 축소" disabled>−</button>
+            </div>
+          </div>
+          <!-- 지도 모양은 script.js 가 data/korea-map.js 로 그립니다. 키보드와 스크린리더는 오른쪽 목록으로 같은 기능을 씁니다 -->
+          <div class="stage__canvas" id="mapCanvas">
+            <div class="area-map" id="koreaMap"></div>
+            <div class="area-map" id="areaMap" hidden></div>
+            <p class="map-tip" id="mapTip" aria-hidden="true" hidden></p>
+          </div>
+          <div class="gu-legend">
+            <p class="gu-legend__title" id="guLegendTitle"></p>
+            <ol class="gu-legend__bars" id="guLegend" aria-labelledby="guLegendTitle"></ol>
+            <p class="gu-legend__ends" id="guLegendEnds"><span></span><span></span></p>
+          </div>
+        </div>
+
+        <div class="gu-panel">
+          <div class="gu-panel__head">
+            <h3 class="stage__title">지역별 비교</h3>
+            <p class="gu-count" id="guCount" aria-live="polite"></p>
+          </div>
+          <div class="gu-search">
+            <label class="sr-only" for="guSearch">지역 이름으로 찾기</label>
+            <svg class="gu-search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17 17"/></svg>
+            <input type="search" id="guSearch" autocomplete="off" spellcheck="false" placeholder="지역 이름 검색 (예: 마포, 해운대)">
+            <button class="gu-search__clear" type="button" id="guSearchClear" aria-label="검색어 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+          </div>
+          <p class="gu-hint" id="guHint" hidden><a class="link" href="#calc">계산기</a>에 자산과 월 저축액을 넣으면 소요 기간도 나옵니다.</p>
+          <!-- 열 제목을 누르면 그 기준으로 정렬하고, 다시 누르면 순서를 뒤집음 -->
+          <div class="gu-sort" id="guSort" role="group" aria-label="목록 정렬">
+            <button type="button" data-sort="name">지역명</button>
+            <button type="button" data-sort="years">소요 기간</button>
+            <button type="button" data-sort="price">매매가격</button>
+          </div>
+          <!-- 지역 버튼은 script.js 의 renderPlaceList()가 data/korea-prices.js 로 만듭니다 -->
+          <ul class="gu-list" id="guList" aria-label="지역별 매매가격과 소요 기간"></ul>
+          <!-- 선택한 동네의 상세: 고르기만 하면 표시되고, 적용 버튼을 눌러야 계산기에 들어감 -->
+          <div class="gu-detail" id="guDetail" aria-labelledby="guDetailName" hidden>
+            <div class="gu-detail__head">
+              <h3 class="gu-detail__name" id="guDetailName"></h3>
+              <p class="gu-detail__years" id="guDetailYears"></p>
+            </div>
+            <dl class="gu-detail__list">
+              <div><dt>전용 84㎡ 안팎</dt><dd id="guDetailM84"></dd><dd class="gu-detail__count" id="guDetailM84Count"></dd></div>
+              <div><dt>모든 면적</dt><dd id="guDetailAll"></dd><dd class="gu-detail__count" id="guDetailAllCount"></dd></div>
+              <div><dt>가격 순위</dt><dd id="guDetailRank"></dd><dd class="gu-detail__count" id="guDetailRankLabel"></dd></div>
+            </dl>
+            <p class="gu-detail__note" id="guDetailNote" hidden></p>
+            <button class="btn btn--light" type="button" id="guApply">목표 가격으로 적용</button>
+            <p class="gu-status" id="guStatus" role="status"></p>
+          </div>
+        </div>
+      </div>
+
+      <dl class="map-info" id="guSource">
+        <div><dt>가격 자료</dt><dd>국토교통부 실거래가 공개시스템의 아파트 매매 중간 거래가. 해제된 거래는 뺐습니다.</dd></div>
+        <div><dt>계약 기간</dt><dd>2025-11-27 ~ 2026-11-26</dd></div>
+        <div><dt>지도 경계</dt><dd>통계청 SGIS(공공누리 제1유형)를 <a class="link" href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공(CC BY 4.0)</dd></div>
+        <div><dt>섬 표시</dt><dd>점선 네모 안의 섬은 육지 가까이 옮겼고, 시군구 지도에서 백령도, 흑산도 같은 먼 섬은 뺐습니다.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 4. 연도별 예상: 선 그래프(마우스 보조) + 표(모든 사용자용 같은 데이터) -->
+  <section class="section" id="table" aria-labelledby="table-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="table-h">두 선이 만나는 해가<br>목표 달성 시점입니다</h2>
+        <p class="t-lead">주택 가격과 구매 가능 금액이 해마다 어떻게 움직이는지 비교합니다. 슬라이더로 조건을 바꾸면 바로 다시 그립니다.</p>
+      </div>
+
+      <div class="projection" id="projection">
+        <div class="card sim" id="sim">
+          <div>
+            <h3 class="card__title">조건 바꿔 보기</h3>
+            <p class="card__sub" id="simIntro">먼저 위 계산기에서 계산하면 슬라이더로 조건을 바꿔 볼 수 있습니다.</p>
+          </div>
+          <div class="sim__control">
+            <div class="sim__row"><label for="simMonthly">월 저축액</label><output class="sim__value" id="simMonthlyOut" for="simMonthly">-</output></div>
+            <input class="sim__range" type="range" id="simMonthly" data-field="monthlySaving" min="0" max="1000" step="10" value="0" disabled>
+            <div class="sim__scale" aria-hidden="true"><span id="simMonthlyMin">-</span><span id="simMonthlyMax">-</span></div>
+          </div>
+          <div class="sim__control">
+            <div class="sim__row"><label for="simRise">연 주택 가격 상승률</label><output class="sim__value" id="simRiseOut" for="simRise">-</output></div>
+            <input class="sim__range" type="range" id="simRise" data-field="riseRate" min="-5" max="10" step="0.1" value="0" disabled>
+            <div class="sim__scale" aria-hidden="true"><span id="simRiseMin">-</span><span id="simRiseMax">-</span></div>
+          </div>
+          <div class="sim__control">
+            <div class="sim__row"><label for="simReturn">연 저축 수익률</label><output class="sim__value" id="simReturnOut" for="simReturn">-</output></div>
+            <input class="sim__range" type="range" id="simReturn" data-field="returnRate" min="0" max="10" step="0.1" value="0" disabled>
+            <div class="sim__scale" aria-hidden="true"><span id="simReturnMin">-</span><span id="simReturnMax">-</span></div>
+          </div>
+          <p class="sr-only" id="simStatus" role="status"></p>
+        </div>
+
+        <figure class="card chart" id="chart">
+          <div class="chart__head">
+            <div>
+              <h3 class="card__title">내 집 마련 시뮬레이션</h3>
+              <p class="card__sub">예상 주택 가격과 구매 가능 금액</p>
+            </div>
+            <p class="chart__goal" id="chartGoal" hidden><span>예상 달성 시점</span><strong id="chartGoalYear"></strong></p>
+          </div>
+          <div class="chart__canvas" id="chartCanvas">
+            <p class="chart__empty" id="chartEmpty">계산하면 연도별 추이 그래프가 여기에 그려집니다.</p>
+          </div>
+          <p class="chart__readout" id="chartReadout" aria-hidden="true" hidden></p>
+          <figcaption class="chart__legend" id="chartLegend">
+            <span class="chart__key chart__key--price">예상 주택 가격</span>
+            <span class="chart__key chart__key--budget">구매 가능 금액 (자산 + 대출)</span>
+            <span class="chart__key chart__key--asset" id="chartKeyAsset" hidden>예상 자산</span>
+            <span class="chart__key chart__key--gap">부족한 금액</span>
+            <span class="chart__key chart__key--base" id="chartKeyBase" hidden>바꾸기 전 구매 가능 금액</span>
+          </figcaption>
+        </figure>
+
+        <!-- 조건 변경 전후 비교 -->
+        <div class="sim-compare" id="simCompare" hidden>
+          <p class="sim-compare__delta" id="simDelta"></p>
+          <p class="sim-compare__base" id="simBase"></p>
+          <button class="btn btn--light" type="button" id="simReset">원래 조건으로 되돌리기</button>
+        </div>
+      </div>
+
+      <div class="card yearly" id="tableFrame">
+        <div class="yearly__head">
+          <h3 class="card__title" id="yearlyTitle">연도별 자산 전망</h3>
+          <p class="card__sub">단위: 억원</p>
+        </div>
+        <table class="year-table" aria-labelledby="yearlyTitle">
+          <thead>
+            <tr>
+              <th scope="col">연도</th>
+              <th scope="col">주택 가격</th>
+              <th scope="col">구매 가능 금액</th>
+              <th scope="col">부족 금액</th>
+            </tr>
+          </thead>
+          <tbody id="yearTableBody">
+            <tr class="year-table__empty"><td colspan="4">아직 계산하지 않았습니다. 위의 계산기에서 계산하기를 누르면 표가 채워집니다.</td></tr>
+          </tbody>
+        </table>
+        <button class="btn btn--secondary yearly__more" type="button" id="yearTableMore" aria-expanded="false" aria-controls="yearTableBody" hidden></button>
+      </div>
+      <p class="figure-caption">그래프와 표는 입력한 조건으로 계산한 추정치이며 실제 가격 전망이 아닙니다.</p>
+    </div>
+  </section>
+
+  <!-- 4-2. 습관 체크리스트: 고른 지출을 월 저축액에 더해 다시 계산. 금액(만원)은 각 칸의 value -->
+  <section class="section section--pale" id="habits" aria-labelledby="habits-h">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">습관 체크</p>
+        <h2 id="habits-h">작은 습관이 몇 년을 줄일까요?</h2>
+        <p class="t-lead">줄일 수 있는 지출을 고르면 그만큼 월 저축액에 더해 다시 계산합니다.<br>금액은 흔한 경우를 가정한 값입니다.</p>
+      </div>
+
+      <div class="habits">
+        <div class="habit-card" role="group" aria-labelledby="habitListTitle">
+          <div class="habit-card__head">
+            <h3 class="habit-card__title" id="habitListTitle">줄일 수 있는 지출</h3>
+            <p class="habit-card__sum" id="habitSum">하나 이상 골라 보세요</p>
+          </div>
+          <ul class="habit-list" id="habitList">
+            <li><label class="habit"><input type="checkbox" value="8"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">배달 음식 주 2회 줄이기</span><span class="habit__detail">한 번에 1만원 × 월 8회</span></span><span class="habit__amount">+ 8만원</span></label></li>
+            <li><label class="habit"><input type="checkbox" value="10"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">커피 하루 한 잔 줄이기</span><span class="habit__detail">4,500원 × 평일 22일</span></span><span class="habit__amount">+ 10만원</span></label></li>
+            <li><label class="habit"><input type="checkbox" value="3"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">안 쓰는 구독 서비스 정리</span><span class="habit__detail">영상, 음악 구독 2개</span></span><span class="habit__amount">+ 3만원</span></label></li>
+            <li><label class="habit"><input type="checkbox" value="4"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">알뜰폰 요금제로 바꾸기</span><span class="habit__detail">통신비 7만원 → 3만원</span></span><span class="habit__amount">+ 4만원</span></label></li>
+            <li><label class="habit"><input type="checkbox" value="6"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">택시 대신 대중교통</span><span class="habit__detail">택시 주 1.5회 줄이기</span></span><span class="habit__amount">+ 6만원</span></label></li>
+            <li><label class="habit"><input type="checkbox" value="8"><span class="habit__check" aria-hidden="true"></span><span class="habit__text"><span class="habit__title">외식 월 2회 줄이기</span><span class="habit__detail">2인 한 끼 4만원</span></span><span class="habit__amount">+ 8만원</span></label></li>
+          </ul>
+        </div>
+
+        <div class="habit-result" id="habitResult">
+          <div>
+            <p class="habit-result__label">아끼는 돈</p>
+            <p class="habit-result__saving" id="habitSaving">월 0원</p>
+          </div>
+          <p class="habit-result__empty" id="habitEmpty"><a class="link" href="#calc">계산기</a>에서 먼저 계산하면 줄어드는 기간을 보여 드립니다.</p>
+          <div id="habitOutcome" hidden>
+            <p class="habit-result__label">내 집 마련까지</p>
+            <p class="habit-result__delta" id="habitDelta"></p>
+          </div>
+          <dl class="habit-result__rows" id="habitRows" hidden>
+            <div><dt>소요 기간</dt><dd><span id="habitYearsBase"></span> <span aria-hidden="true">→</span><span class="sr-only">에서</span> <strong id="habitYearsNew"></strong></dd></div>
+            <div><dt>월 저축액</dt><dd><span id="habitMonthlyBase"></span> <span aria-hidden="true">→</span><span class="sr-only">에서</span> <strong id="habitMonthlyNew"></strong></dd></div>
+            <div><dt>달성 연도</dt><dd><span id="habitGoalBase"></span> <span aria-hidden="true">→</span><span class="sr-only">에서</span> <strong id="habitGoalNew"></strong></dd></div>
+          </dl>
+          <button class="btn habit-result__apply" type="button" id="habitApply" hidden disabled>이 저축액으로 계산하기 <span aria-hidden="true">›</span></button>
+          <p class="habit-result__note" id="habitNote"></p>
+          <p class="habit-result__status" id="habitStatus" role="status"></p>
+          <p class="sr-only" id="habitLive" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 대통령 임기별 서울 아파트 가격 변화: 한국부동산원 월간 지수, 연평균 비교, 상승률 칸에 참고값 적용 -->
+  <section class="section section--white" id="history" aria-labelledby="history-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="history-h">대통령 임기별<br>서울 아파트 가격 변화</h2>
+        <p class="t-lead">임기 길이가 달라 한 해 평균으로 견줍니다. 계산기의 상승률 칸에 참고값으로 넣어 볼 수 있습니다.</p>
+      </div>
+
+      <div class="history" id="historyBox">
+        <table class="history-table">
+          <caption class="sr-only">대통령 임기별 서울 아파트 매매가격지수 연평균 상승률과 누적 상승률</caption>
+          <thead>
+            <tr>
+              <th scope="col">임기</th>
+              <th scope="col" class="history-table__chart"><span class="sr-only">연평균 상승률</span><span class="history-axis" id="historyAxis" aria-hidden="true"></span></th>
+              <th scope="col">누적 상승률</th>
+              <th scope="col"><span class="sr-only">계산기에 적용</span></th>
+            </tr>
+          </thead>
+          <!-- 행은 script.js 의 renderHistory()가 data/seoul-term-prices.js 로 만듭니다 -->
+          <tbody id="historyBody">
+            <tr><td colspan="4">임기별 자료를 불러오는 중입니다.</td></tr>
+          </tbody>
+        </table>
+        <div class="history-total" id="historyTotal" hidden>
+          <p>전체 기간 연평균 상승률 <strong id="historyTotalRate"></strong></p>
+          <p class="history-total__period" id="historyTotalPeriod"></p>
+        </div>
+        <p class="history-status" id="historyStatus" role="status"></p>
+        <ul class="history-notes">
+          <li>임기 구분은 시기를 나누는 기준일 뿐이며, 가격 변화의 원인을 뜻하지 않습니다. 금리, 공급, 경기 같은 요인이 함께 작용합니다.</li>
+          <li>시작은 취임한 달의 직전 달, 끝은 직무가 끝난 달의 직전 달 지수입니다. 권한대행 기간은 어느 임기에도 넣지 않았습니다.</li>
+          <li>진행 중인 임기는 기간이 짧아 연평균이 크게 흔들릴 수 있습니다. 같은 기간이라도 통계(한국부동산원, KB 등)에 따라 수치가 다릅니다.</li>
+          <li id="historySource">출처: 한국부동산원 부동산통계정보시스템(R-ONE), 전국주택가격동향조사 (월) 매매가격지수_아파트, 서울.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 계산 방식과 유의사항 -->
+  <section class="section" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="method-h">계산 방식과<br>유의사항</h2>
+        <p class="t-lead">1년 단위로 집값과 자산을 함께 늘려 가며 처음으로 집값에 닿는 해를 찾습니다.</p>
+      </div>
+      <ol class="method">
+        <li class="card step">
+          <svg class="step__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10M8 12.5V27h16V12.5M13 27v-8h6v8"/></svg>
+          <p class="step__no">STEP 01</p>
+          <h3>집값이 오릅니다</h3>
+          <p class="step__text">입력한 상승률만큼 해마다 집값이 바뀝니다. 기본값은 3%입니다.</p>
+          <p class="formula">올해 집값 × (1 + 상승률)</p>
+        </li>
+        <li class="card step">
+          <svg class="step__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 10V6H7a3 3 0 0 0 0 6h20v14H7a3 3 0 0 1-3-3V9M21 19h.01"/></svg>
+          <p class="step__no">STEP 02</p>
+          <h3>자산이 늘어납니다</h3>
+          <p class="step__text">지금 자산에 수익이 붙고 1년치 저축이 더해집니다.</p>
+          <p class="formula">올해 자산 × (1 + 수익률) + 월 저축액 × 12</p>
+        </li>
+        <li class="card step">
+          <svg class="step__icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5M8 6h17l-4 6 4 6H8"/></svg>
+          <p class="step__no">STEP 03</p>
+          <h3>목표에 도달합니다</h3>
+          <p class="step__text">자산과 대출이 집값을 따라잡는 첫 해를 찾습니다. 최대 50년까지 계산합니다.</p>
+          <p class="formula">자산 + 대출 가능 금액 ≥ 집값</p>
+        </li>
+      </ol>
+      <p class="disclaimer"><strong>참고용 계산이며 투자, 금융 조언이 아닙니다.</strong> 세금, 취득 비용, 금리 변화는 반영하지 않습니다. 대출 가능 금액은 사용자가 정한 가정값이며 실제 대출 승인이나 상환 가능성을 보장하지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 7. 부동산 용어 사전: 용어는 data/glossary.js, 분류 버튼과 카드는 script.js가 만듦 (Figma 디자인 기준) -->
+  <section class="section section--white" id="glossary" aria-labelledby="glossary-h">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">용어 사전</p>
+        <h2 id="glossary-h">헷갈리는 부동산 용어,<br>한 줄씩 풀어 드릴게요</h2>
+        <p class="t-lead">대출, 청약, 세금, 시세, 계약에서 자주 나오는 말 50개를 모았습니다.<br>찾는 말을 검색하거나 분류를 골라 보세요.</p>
+      </div>
+
+      <div class="glossary-bar">
+        <div class="gu-search glossary-search">
+          <label class="sr-only" for="glossarySearch">용어 검색</label>
+          <svg class="gu-search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17 17"/></svg>
+          <input type="search" id="glossarySearch" autocomplete="off" spellcheck="false" placeholder="용어 검색 (예: LTV, 청약, 취득세)">
+          <button class="gu-search__clear" type="button" id="glossarySearchClear" aria-label="검색어 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+        </div>
+        <div class="pill-group" id="glossaryCats" role="group" aria-label="분류로 걸러 보기"></div>
+      </div>
+
+      <p class="glossary-status" id="glossaryStatus" role="status"></p>
+      <ul class="term-grid" id="glossaryList"></ul>
+      <nav class="pager" id="glossaryPager" aria-label="용어 목록 쪽 번호" hidden></nav>
+      <div class="glossary-empty" id="glossaryEmpty" hidden>
+        <p>찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>
+        <button class="btn btn--secondary" type="button" id="glossaryReset">전체 용어 보기</button>
+      </div>
+      <p class="glossary-note">쉽게 풀어 쓴 요약입니다. 세율, 대출 한도 같은 실제 기준은 자주 바뀌니 금융기관과 정부 공식 안내에서 꼭 확인하세요.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" aria-label="사이트 정보">
+  <div class="wrap footer__grid">
+    <div>
+      <p class="footer__title">AI 내 집 마련 코치</p>
+      <p>일상의 편리를 위한 AI 서비스 개발 공모전 출품작, 2026</p>
+    </div>
+    <nav aria-label="페이지 바로가기">
+      <p class="footer__label">바로가기</p>
+      <ul class="footer__links">
+        <li><a href="#calc">계산기</a></li>
+        <li><a href="#coach">AI 코치</a></li>
+        <li><a href="#map">지역별 시세</a></li>
+        <li><a href="#table">연도별 전망</a></li>
+        <li><a href="#habits">습관 바꾸기</a></li>
+        <li><a href="#history">임기별 변화</a></li>
+        <li><a href="#method">계산 방식</a></li>
+        <li><a href="#glossary">용어 사전</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="footer__label">데이터 출처</p>
+      <p>AI: OpenAI API<br>국토교통부 실거래가 공개시스템<br>한국부동산원 R-ONE<br>통계청 SGIS, vuski/admdongkor</p>
+    </div>
+  </div>
+</footer>
+
+<script src="data/korea-prices.js" defer></script>
+<script src="data/korea-map.js" defer></script>
+<script src="data/seoul-term-prices.js" defer></script>
+<script src="data/glossary.js?v=2026121102" defer></script>
+<script src="script.js?v=2026121102" defer></script>
+<script src="coach.js?v=2026121101" defer></script>
+</body>
+</html>

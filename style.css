@@ -586,6 +586,8 @@ input::placeholder { color: #66755e; }
 .coach__btn:disabled { opacity: .45; cursor: not-allowed; }
 .coach__privacy, .coach__note { font-size: 14px; color: var(--muted); }
 .coach__note { margin-top: 20px; text-align: center; }
+.coach__next { margin-top: 20px; text-align: center; }
+.finder { scroll-margin-top: calc(var(--topbar-h) + 16px); }
 
 .coach__answer {
   display: grid; gap: 20px; min-height: 100%; padding: 36px; border-radius: 24px;

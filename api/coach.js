@@ -204,6 +204,10 @@ export default {
         if (/reasoning/i.test(errText)) res = await callOpenAI(payload, false);
         else { console.error('openai 400', errText.slice(0, 500)); return json(502, { error: 'AI 응답을 만들지 못했습니다.' }); }
       }
+      if (res.status === 429) {                       // 분기: OpenAI 사용 한도(하드 리밋)에 걸림
+        console.error('openai 429', (await res.text()).slice(0, 300));
+        return json(503, { error: 'AI 코치의 이번 달 사용량이 모두 찼습니다. 계산기와 다른 기능은 계속 쓸 수 있습니다.' });
+      }
       if (!res.ok) {
         console.error('openai error', res.status, (await res.text()).slice(0, 500));
         return json(502, { error: 'AI 응답을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.' });

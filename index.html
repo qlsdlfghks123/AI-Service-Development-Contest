@@ -15,7 +15,7 @@
 
 <!-- 화면 스타일은 style.css 한 파일에 모두 있습니다 -->
 <link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2026121103">
+<link rel="stylesheet" href="style.css?v=2026121104">
 </head>
 <body>
 
@@ -244,6 +244,60 @@
         <p class="t-lead">시도를 누르면 시군구 지도로 바뀝니다. 고른 동네의 가격을 계산기의 목표로 넣을 수 있습니다.</p>
       </div>
 
+      <!-- AI 지역 찾기: 문장을 api/parse-goal 이 조건으로 정리하고, goalmap.js 가 계산기 함수로 구·군마다 목표 달성 여부를 계산 -->
+      <div class="finder" id="finder">
+        <div class="finder__ask">
+          <p class="eyebrow">AI 내 집 마련 가능 지역 지도</p>
+          <h3 class="finder__title">내 조건으로 지역 찾기</h3>
+          <p class="finder__lead">지역, 목표 기간, 늘릴 수 있는 저축을 평소 말하듯 적어 주세요. AI가 조건으로 정리하면, 계산기가 구·군마다 목표 기간 안에 살 수 있는지 계산해 지도에 표시합니다.</p>
+          <label class="sr-only" for="finderText">내 조건을 문장으로 입력</label>
+          <textarea id="finderText" rows="3" maxlength="300" placeholder="예: 부산에서 10년 안에 집을 사고 싶어요. 월 저축은 지금보다 30만 원까지만 늘릴 수 있고, 대출은 그대로 두고 싶어요."></textarea>
+          <div class="finder__actions">
+            <button class="btn btn--primary" type="button" id="finderParse">AI로 조건 정리하기</button>
+            <button class="btn btn--secondary" type="button" id="finderExample">예시로 체험하기</button>
+            <button class="finder__manual link" type="button" id="finderManual">직접 입력하기</button>
+          </div>
+          <p class="finder__status" id="finderStatus" role="status"></p>
+        </div>
+
+        <form class="finder__form" id="finderForm" novalidate hidden>
+          <p class="finder__form-title" id="finderFormTitle">AI가 정리한 조건</p>
+          <p class="finder__form-hint">틀린 곳은 직접 고친 뒤 확인을 눌러 주세요.</p>
+          <div class="finder__fields">
+            <div class="finder__field">
+              <label for="goalRegion">희망 지역</label>
+              <select id="goalRegion" aria-describedby="goalRegionCheck"><option value="">지역을 골라 주세요</option></select>
+              <p class="finder__check" id="goalRegionCheck" hidden></p>
+            </div>
+            <div class="finder__field">
+              <label for="goalYears">목표 기간</label>
+              <div class="finder__box"><input id="goalYears" type="text" inputmode="numeric" autocomplete="off" aria-describedby="goalYearsCheck"><span aria-hidden="true">년 안에</span></div>
+              <p class="finder__check" id="goalYearsCheck" hidden></p>
+            </div>
+            <div class="finder__field">
+              <label for="goalExtra">월 저축 증액 상한</label>
+              <div class="finder__box"><input id="goalExtra" type="text" inputmode="numeric" autocomplete="off" aria-describedby="goalExtraCheck"><span aria-hidden="true">만원까지</span></div>
+              <p class="finder__check" id="goalExtraCheck" hidden></p>
+            </div>
+            <div class="finder__field">
+              <label for="goalLoan">대출 가정</label>
+              <select id="goalLoan" aria-describedby="goalLoanCheck"><option value="keep">계산기 값 그대로 유지</option><option value="none">대출 없이</option></select>
+              <p class="finder__check" id="goalLoanCheck" hidden></p>
+            </div>
+          </div>
+          <p class="finder__calc" id="finderCalc"></p>
+          <div class="finder__guard" id="finderGuard" hidden>
+            <p>지역별 기간을 계산하려면 계산기에 현재 자산과 월 저축액이 필요합니다.</p>
+            <div class="finder__actions">
+              <button class="btn btn--secondary" type="button" id="finderUsePreset">사회초년생 예시 조건으로 채우기</button>
+              <a class="btn btn--light" href="#calc">계산기에 직접 입력하기</a>
+            </div>
+          </div>
+          <button class="btn btn--primary btn--large finder__submit" type="submit">이 조건으로 지도에서 보기</button>
+          <p class="finder__form-error" id="finderFormError" role="alert"></p>
+        </form>
+      </div>
+
       <!-- 지도와 목록에 함께 적용되는 보기 설정 -->
       <div class="map-bar">
         <div class="map-bar__group" role="radiogroup" aria-labelledby="basisLabel">
@@ -258,9 +312,12 @@
           <div class="seg">
             <label><input type="radio" name="mapMetric" value="price" checked><span>매매가격</span></label>
             <label><input type="radio" name="mapMetric" value="years"><span>소요 기간</span></label>
+            <label class="seg__goal"><input type="radio" name="mapMetric" value="goal" disabled><span>내 목표 기준</span></label>
           </div>
         </div>
       </div>
+
+      <div class="goal-summary" id="goalSummary" aria-live="polite" hidden></div>
 
       <div class="explorer">
         <div class="stage">
@@ -317,6 +374,15 @@
               <div><dt>가격 순위</dt><dd id="guDetailRank"></dd><dd class="gu-detail__count" id="guDetailRankLabel"></dd></div>
             </dl>
             <p class="gu-detail__note" id="guDetailNote" hidden></p>
+            <!-- 내 목표 기준: goalmap.js 가 현재 저축과 저축 상한으로 각각 검산한 결과 -->
+            <div class="gu-goal" id="guGoal" hidden>
+              <p class="gu-goal__status" id="guGoalStatus"></p>
+              <dl class="gu-goal__list" id="guGoalList"></dl>
+              <fieldset class="gu-goal__pick" id="guGoalPick">
+                <legend>계산기에 넣을 월 저축액</legend>
+                <div id="guGoalChoices"></div>
+              </fieldset>
+            </div>
             <button class="btn btn--light" type="button" id="guApply">목표 가격으로 적용</button>
             <p class="gu-status" id="guStatus" role="status"></p>
           </div>
@@ -601,6 +667,7 @@
 <script src="data/seoul-term-prices.js" defer></script>
 <script src="data/glossary.js?v=2026121102" defer></script>
 <script src="script.js?v=2026121102" defer></script>
+<script src="goalmap.js?v=2026121101" defer></script>
 <script src="coach.js?v=2026121101" defer></script>
 </body>
 </html>

@@ -70,7 +70,7 @@ button, input, a { touch-action: manipulation; }
 }
 .skip-link { position: absolute; left: 16px; top: -100px; z-index: 20; padding: 10px 16px; border-radius: 999px; background: var(--forest); color: var(--white); }
 .skip-link:focus { top: 14px; }
-.wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 56px; }   /* 넓은 화면에서도 양옆 여백을 넉넉히 */
 .calc-form input, .result-card, .year-table, .history, .gu-btn, .gu-detail, .sim, .map-tip, .example { font-variant-numeric: tabular-nums; }
 
 /* ===== 3. 버튼, 링크, 입력 칸, 카드 ===== */
@@ -125,12 +125,12 @@ input::placeholder { color: #66755e; }
 
 /* ===== 5. 첫 화면 ===== */
 .hero { background: var(--pale); }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 40px 72px; padding-top: 56px; padding-bottom: 88px; }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 40px 64px; padding-top: 64px; padding-bottom: 96px; }
 .hero__eyebrow { margin-bottom: 16px; font-size: 18px; font-weight: 500; color: var(--green); }
-.hero h1 { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.16; }
+.hero h1 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.18; }
 :is(.hero h1, .topbar__title) { -webkit-text-stroke: .02em currentColor; }    /* 글꼴에 굵은 굵기가 없어 획을 조금 두껍게 */
-.hero__lead { max-width: 25em; margin-top: 24px; font-size: 21px; line-height: 1.6; }
-.hero .btn { margin-top: 36px; min-height: 64px; padding: 0 34px; font-size: 19px; }
+.hero__lead { max-width: 25em; margin-top: 22px; font-size: 19px; line-height: 1.6; }
+.hero .btn { margin-top: 32px; min-height: 58px; padding: 0 30px; font-size: 18px; }
 
 /* 계산 예시 카드 */
 .example { padding: 32px; border-radius: 24px; background: var(--white); box-shadow: 0 18px 48px rgba(34, 60, 25, .09); }
@@ -150,7 +150,7 @@ input::placeholder { color: #66755e; }
 .section { padding: var(--space-section) 0; }
 .section--white { background: var(--white); }
 .section-head { margin-bottom: 56px; }
-.section-head h2 { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.22; }
+.section-head h2 { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.24; }
 .t-lead { font-size: 17px; line-height: 1.7; }
 .section-head--center { text-align: center; }
 .section-head--center .t-lead { margin-top: 20px; }
@@ -756,6 +756,7 @@ input::placeholder { color: #66755e; }
 /* ===== 13. 반응형 ===== */
 @media (max-width: 1099px) {
   :root { --space-section: 88px; }
+  .wrap { padding: 0 40px; }
   .calc-cards, .explorer, .projection, .habits { grid-template-columns: minmax(0, 1fr); }
   .habit-result { position: static; }
   .map-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
